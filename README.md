@@ -21,8 +21,8 @@ The number after `--post` is the post ID in a Metaculus question URL. The local 
 
 1. Sign in to a regular Metaculus account. Under [My Forecasting Bots](https://www.metaculus.com/accounts/settings/bots/), select **Create Bot**. The first bot is the primary bot.
 2. In the fork, go to **Settings → Secrets and variables → Actions → New repository secret**. Save the bot token as `METACULUS_TOKEN`. Keep keys out of code, chat, issues and screenshots.
-3. Complete the required first section of the [participation form](https://forms.gle/aQdYMq9Pisrf1v7d8) before participating. The same form lets you apply for sponsored OpenRouter credits. Approval is discretionary. If approved, save the issued key as `OPENROUTER_API_KEY`. Neither the preview nor the setup check requires an OpenRouter key.
-4. Keep the scheduled workflows disabled. When the manual **Test Bot** workflow is available on this fork, run it on `main`. It checks the bot token and loads open questions in the [Bot Testing Area](https://www.metaculus.com/tournament/bot-testing-area/). It reports whether an OpenRouter key is present without using it. GitHub Actions secrets stay on GitHub.
+3. Complete the required first section of the [participation form](https://forms.gle/aQdYMq9Pisrf1v7d8) before participating. The same form takes applications for sponsored OpenRouter credits when applications are open. If approved, save the issued key as `OPENROUTER_API_KEY`. Neither the preview nor the setup check requires an OpenRouter key.
+4. Keep the scheduled workflows disabled. When the manual **Test Bot** workflow is available on this fork, run it on `main`. It checks the bot token and loads open questions in the [Bot Testing Area](https://www.metaculus.com/tournament/bot-testing-area/). Only the bot token is passed to the account check. The workflow has no model keys or publication step.
 
 Local authentication is optional. Use a private, untracked `.env` with only the keys you need. Do not commit it. The local preview does not need this file.
 

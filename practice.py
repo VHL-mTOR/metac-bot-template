@@ -64,7 +64,9 @@ def check_setup() -> None:
     print(f"Loaded {len(questions)} practice questions across {len({q.id_of_post for q in questions})} posts.")
     print(", ".join(f"{count} {kind}" for kind, count in sorted(counts.items())))
     verify_token()
-    if _is_real_env("OPENROUTER_API_KEY"):
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print("Read-only setup check passed. No forecasts submitted.")
+    elif _is_real_env("OPENROUTER_API_KEY"):
         print("OpenRouter key present but unused.")
     else:
         print("No OpenRouter key. Local preview works without one.")
