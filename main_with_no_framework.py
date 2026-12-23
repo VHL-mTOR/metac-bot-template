@@ -49,8 +49,8 @@ Updates pending for Spring season:
 
 ######################### CONSTANTS #########################
 # Constants
-SUBMIT_PREDICTION = True  # set to True to publish your predictions to Metaculus
-USE_EXAMPLE_QUESTIONS = False  # set to True to forecast on the bot-testing-area tournament
+SUBMIT_PREDICTION = False
+USE_EXAMPLE_QUESTIONS = True
 NUM_RUNS_PER_QUESTION = (
     5  # The median forecast is taken between NUM_RUNS_PER_QUESTION runs
 )
@@ -1622,6 +1622,12 @@ def _print_no_framework_summary_banner(
 
 ######################## FINAL RUN #########################
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Alternate template implementation")
+    parser.add_argument("--allow-model-usage", action="store_true", required=True,
+                        help="Allow potentially billable model and search requests.")
+    parser.add_argument("--publish", action="store_true", help="Submit forecasts and comments.")
+    SUBMIT_PREDICTION = parser.parse_args().publish
     check_environment(strict=True)
 
     active_tournament_id = BOT_TESTING_AREA_ID if USE_EXAMPLE_QUESTIONS else TOURNAMENT_ID

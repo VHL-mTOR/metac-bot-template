@@ -1,10 +1,14 @@
 import argparse
 import asyncio
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Literal
 
 import dotenv
+
+# Keep setup checks independent of LiteLLM's remote pricing registry.
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 # Runtime helpers (env validation, banners, dependency-warning suppression).
 from bot_helpers import (
@@ -75,7 +79,7 @@ class FallTemplateBot2026(ForecastBot):
     In this example, you can change the prompts to be whatever you want since,
     structure_output uses an LLM to intelligently reformat the output into the needed structure.
 
-    By default (i.e. 'tournament' mode), when you run this script, it will forecast on any open questions in the
+    With explicit model access, 'tournament' mode can forecast on open questions in the
     primary bot tournament and MiniBench. If you want to forecast on only one or the other, you can remove one
     of them from the 'tournament' mode code at the bottom of the file.
 
@@ -179,6 +183,8 @@ class FallTemplateBot2026(ForecastBot):
             The superforecaster will give you a question they intend to forecast on.
             To be a great assistant, you generate a concise but detailed rundown of the most relevant news, including if the question would resolve Yes or No based on current information.
             You do not produce forecasts yourself.
+            Look for a historical base rate with a comparable time horizon and outcome.
+            Explain how this case differs. Flag missing evidence instead of guessing a count.
 
             Question:
             {question.question_text}
@@ -223,6 +229,7 @@ class FallTemplateBot2026(ForecastBot):
             (b) The status quo outcome if nothing changed.
             (c) A brief description of a scenario that results in a No outcome.
             (d) A brief description of a scenario that results in a Yes outcome.
+            (e) A relevant historical base rate, if available, and why this case might differ.
 
             You write your rationale remembering that good forecasters put extra weight on the status quo outcome since the world changes slowly most of the time.
             {self._get_conditional_disclaimer_if_necessary(question)}
@@ -697,14 +704,32 @@ if __name__ == "__main__":
         "--mode",
         type=str,
         choices=["tournament", "metaculus_cup", "test_questions"],
-        default="tournament",
-        help="What to forecast on (default: tournament)",
+        default="test_questions",
+        help="Target (defaults to a read-only Bot Testing Area check)",
+    )
+    parser.add_argument(
+        "--allow-model-usage", action="store_true",
+        help="Allow external model and search calls that may consume credits.",
+    )
+    parser.add_argument(
+        "--publish", action="store_true",
+        help="Submit forecasts and comments. Requires --allow-model-usage.",
     )
     args = parser.parse_args()
     run_mode: Literal["tournament", "metaculus_cup", "test_questions"] = args.mode
 
+    if not args.allow_model_usage:
+        if args.publish or run_mode != "test_questions":
+            parser.error("Live modes and publication require --allow-model-usage.")
+        if os.getenv("GITHUB_EVENT_NAME") == "schedule":
+            raise SystemExit("Scheduled forecasting is paused.")
+        from practice import check_setup
+
+        check_setup()
+        raise SystemExit(0)
+
     check_environment(strict=True)
-    publish_to_metaculus = True
+    publish_to_metaculus = args.publish
     print_startup_banner(run_mode, will_publish=publish_to_metaculus)
 
     # Configure the bot. The `llms=` block below is commented out to use
